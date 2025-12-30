@@ -1,66 +1,71 @@
 // مصفوفة لتخزين المهام
 let tasks = [];
-// عند تحميل الصفحة، نرجع المهام المخزنة من LocalStorage
-    loadFromLocalStorage();
+
+// عند تحميل الصفحة، نرجع المهام المخزنة
+loadFromLocalStorage();
+
 // إضافة مهمة جديدة
 function addTask() {
-    let input = document.getElementById("taskInput"); // نجيب حقل الإدخال
+    let input = document.getElementById("taskInput");
+    let error = document.getElementById("errorMsg");
 
+    // Validation
     if (input.value === "") {
-    return;
-}
+        error.innerHTML = "Please enter a task";
+        return;
+    } else {
+        error.innerHTML = "";
+    }
 
+    // تخزين البيانات داخل Object
+    let taskObject = {
+        task: input.value
+    };
 
-    // نضيف المهمة للمصفوفة
-    tasks.push(input.value);
+    // إضافة الـ Object إلى المصفوفة
+    tasks.push(taskObject);
 
-    // إعادة حقل الإدخال فارغ
+    // تفريغ حقل الإدخال
     input.value = "";
 
-    // حفظ المهام في LocalStorage
+    // حفظ وعرض المهام
     saveToLocalStorage();
-
-    // عرض المهام على الصفحة
     renderTasks();
 }
 
 // حذف مهمة
-function deleteTask(index) { 
-     // حذف المهمة حسب index
+function deleteTask(index) {
     tasks.splice(index, 1);
-
-    // تحديث LocalStorage بعد الحذف
     saveToLocalStorage();
-
-    // إعادة عرض المهام
     renderTasks();
 }
 
-// عرض جميع المهام في الصفحة
+// عرض المهام على الصفحة
 function renderTasks() {
     let list = document.getElementById("taskList");
-    list.innerHTML = ""; 
+    list.innerHTML = "";
 
     for (let i = 0; i < tasks.length; i++) {
         list.innerHTML +=
             "<li>" +
-            tasks[i] + 
-            "<span onclick='deleteTask(" + i + ")'>X</span>" + // زر الحذف
+            tasks[i].task +
+            "<span onclick='deleteTask(" + i + ")'>X</span>" +
             "</li>";
     }
 }
+
 // حفظ المهام في LocalStorage
 function saveToLocalStorage() {
-    // تحويل المصفوفة إلى نص JSON وحفظه
     localStorage.setItem("tasks", JSON.stringify(tasks));
 }
+
 // تحميل المهام من LocalStorage
 function loadFromLocalStorage() {
-    let data = localStorage.getItem("tasks"); 
+    let data = localStorage.getItem("tasks");
 
     if (data !== null) {
-        tasks = JSON.parse(data); 
-        renderTasks(); 
+        tasks = JSON.parse(data);
+        renderTasks();
     }
 }
 
